@@ -1,8 +1,34 @@
-# MLOps Homework 01
+# MLOps - AI
+
+# Customer-Churn-in-a-Telecommunications-Service
 
 ## TODO: Fill in your info here
-- Name: 
-- Student ID:
+- Name: Mohsen Mohebbi
+- Student ID: Mohsen_mohebbi@ymail.com
+
+## Dataset Introduction:
+
+The dataset is for binary classification and pertains to customer churn in a telecommunications service. The following two files are available:
+
+- `dataset_v1.csv`: The baseline reference version for training; contains 400 samples.
+- `dataset_v2.csv`: The second version with 480 samples, featuring a larger row count and distributional shift (drift) in several features; intended for data versioning and drift testing.
+
+The target column is `churn`: a value of `0` indicates the customer stayed, and a value of `1` indicates the customer churned.
+
+### Feature Columns:
+- `tenure_months`: Customer tenure in months.
+- `monthly_charges`: Monthly bill amount.
+- `total_charges`: Total payments made to date.
+- `num_services`: Number of active services.
+- `support_tickets`: Number of support tickets submitted.
+- `avg_session_minutes`: Average duration of each usage session.
+- `login_frequency`: Number of logins per month.
+- `contract_length`: Contract duration in months; values are `1`, `12`, or `24`.
+- `payment_delay_days`: Number of days payment was delayed.
+- `credit_score`: Credit score.
+- `age`: Customer age.
+- `num_dependents`: Number of dependents.
+
 
 ## Project Structure
 ```
