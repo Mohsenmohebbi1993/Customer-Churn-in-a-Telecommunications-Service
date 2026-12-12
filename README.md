@@ -2,7 +2,6 @@
 
 # Customer-Churn-in-a-Telecommunications-Service
 
-## TODO: Fill in your info here
 - Name: Mohsen Mohebbi
 - Student ID: Mohsen_mohebbi@ymail.com
 
