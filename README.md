@@ -48,12 +48,13 @@ project/
 └── data_versions/metadata.json # Data versioning
 ```
 
-## Setup
-```bash
-python -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-```
+> ** Preprocessing**
+
+1. Load the CSV file using `load_csv`, separating the `churn` column as `y` and the remaining 12 columns as `X`.
+2. Split the data using `split_data` based on `test_size` and `random_state` defined in `config/config.yaml` (recommended: `test_size=0.2` and `random_state=42`).
+3. Scale the features using `scale_features`; the feature scales vary significantly (e.g., `credit_score` vs. `num_services`). Use `method="standard"` for `logistic_regression` and `svm`. For `random_forest`, `none` can also be used.
+4. Perform feature selection using `select_features` and `SelectKBest` based on ANOVA (`f_classif`). Since there are 12 features, set `feature_selection_k` to `10` to eliminate the two least impactful features. Ensure the scaler and selector are fit only on the training data.
+
 
 ## Run
 ```bash
