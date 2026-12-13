@@ -45,16 +45,39 @@ def train_model(X_train, y_train, model_type, params=None):
 
 def evaluate_model(model, X_test, y_test):
     """Evaluate a trained model.
-    TODO: Implement this function
     - Return dict with "accuracy" and "f1_score"
     """
-    pass
+    y_pred = model.predict(X_test)
+    
+    acc = float(accuracy_score(y_test, y_pred))
+    # binary
+    f1 = float(f1_score(y_test, y_pred, average="binary"))
+    
+    return {"accuracy": acc, "f1_score": f1}
 
 
 def save_model(model, metrics, data_version, model_version, output_dir="models"):
     """Save model and its metadata.
-    TODO: Implement this function
     - Save model as model.joblib
-    - Save metadata.json with: model_version, created_at, data_version, metric
+    - Save metadata.json with: model_version, created_at, data_version, metrics
     """
-    pass
+    os.makedirs(output_dir, exist_ok=True)
+    
+    # save model
+    model_path = os.path.join(output_dir, "model.joblib")
+    joblib.dump(model, model_path)
+    
+    # save metadata
+    metadata_path = os.path.join(output_dir, "metadata_model.json")
+    metadata_entry = {
+        "model_version": model_version,
+        "created_at": datetime.now().isoformat(),
+        "data_version": data_version,
+        "metrics": metrics
+    }
+    
+    with open(metadata_path, "w", encoding="utf-8") as f:
+        json.dump(metadata_entry, f, indent=4)
+        
+    print(f"Model saved to: {model_path}")
+    print(f"Metadata saved to: {metadata_path}")
