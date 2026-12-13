@@ -64,7 +64,7 @@ def create_data_version(df, version_id, description, output_dir="data_versions")
     - Metadata should include: version_id, hash, description, n_rows, created_at
     """
     os.makedirs(output_dir, exist_ok=True)
-    metadata_path = os.path.join(output_dir, "metadata_load_data.json")
+    metadata_path = os.path.join(output_dir, "metadata.json")
     
     data_hash = compute_hash(df)
     
