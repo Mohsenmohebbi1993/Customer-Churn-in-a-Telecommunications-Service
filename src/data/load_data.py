@@ -19,8 +19,11 @@ def load_config(config_path="config/config.yaml"):
         raise FileNotFoundError(f"Config file not found at: {config_path}")
     with open(config_path, "r", encoding="utf-8") as f:
         config = yaml.safe_load(f)
+        print
+
     return config
 
+load_config(config_path="config/config.yaml")
 
 def load_csv(file_path):
     """Load a CSV file into a DataFrame.
