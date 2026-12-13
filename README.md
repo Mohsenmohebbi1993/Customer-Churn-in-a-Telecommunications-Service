@@ -2,8 +2,8 @@
 
 # Customer-Churn-in-a-Telecommunications-Service
 
-- Name: Mohsen Mohebbi
-- Student ID: Mohsen_mohebbi@ymail.com
+- Mohsen Mohebbi
+- Mohsen_mohebbi@ymail.com
 
 ## Dataset Introduction:
 
@@ -47,12 +47,25 @@ project/
 └── data_versions/metadata.json # Data versioning
 ```
 
-> ** Preprocessing**
+> **Preprocessing**
 
 1. Load the CSV file using `load_csv`, separating the `churn` column as `y` and the remaining 12 columns as `X`.
 2. Split the data using `split_data` based on `test_size` and `random_state` defined in `config/config.yaml` (recommended: `test_size=0.2` and `random_state=42`).
 3. Scale the features using `scale_features`; the feature scales vary significantly (e.g., `credit_score` vs. `num_services`). Use `method="standard"` for `logistic_regression` and `svm`. For `random_forest`, `none` can also be used.
 4. Perform feature selection using `select_features` and `SelectKBest` based on ANOVA (`f_classif`). Since there are 12 features, set `feature_selection_k` to `10` to eliminate the two least impactful features. Ensure the scaler and selector are fit only on the training data.
+
+
+> **Model Training Appropriate for this Dataset**
+
+The problem is binary classification, and all three models defined in `src/models/train_model.py` are suitable for this data:
+
+- `random_forest`: A solid baseline, insensitive to feature scaling.   
+- `logistic_regression`: Highly interpretable after applying `StandardScaler`.   
+- `svm`: Lightweight and fast on this dataset size after feature scaling.   
+
+Define the model type and hyperparameters in `config.yaml` rather than hardcoding them. Evaluate using `accuracy` and `f1_score`; because the classes are not fully balanced, the F1-score carries greater importance.   
+
+Train the model on `dataset_v1.csv` and keep `dataset_v2.csv` as the second version of the dataset / drifted data. In `v2`, the means of `monthly_charges` and `support_tickets` are higher, while `credit_score` is lower; these exact columns are suitable for the KS (Kolmogorov-Smirnov) and Mean Shift tests.    
 
 
 ## Run
