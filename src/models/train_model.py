@@ -68,7 +68,7 @@ def save_model(model, metrics, data_version, model_version, output_dir="models")
     joblib.dump(model, model_path)
     
     # save metadata
-    metadata_path = os.path.join(output_dir, "metadata_model.json")
+    metadata_path = os.path.join(output_dir, "metadata.json")
     metadata_entry = {
         "model_version": model_version,
         "created_at": datetime.now().isoformat(),
