@@ -1,6 +1,5 @@
 """
 Model Training Module
-TODO: Implement the functions below
 """
 import os
 import json
@@ -20,7 +19,19 @@ def get_model(model_type, params):
     - model_type: "random_forest", "logistic_regression", or "svm"
     - Return the initialized model
     """
-    pass
+    if params is None:
+        params = {}
+        
+    model_type = model_type.lower()
+
+    if model_type == "random_forest":
+        return RandomForestClassifier(**params)
+    elif model_type == "logistic_regression":
+        return LogisticRegression(**params)
+    elif model_type == "svm":
+        return SVC(**params)
+    else:
+        raise  (ValueError(f"model type: {model_type}. select 'random_forest', 'logistic_regression', 'svm'."))
 
 
 def train_model(X_train, y_train, model_type, params):
