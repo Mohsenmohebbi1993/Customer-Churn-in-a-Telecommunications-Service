@@ -4,22 +4,35 @@
 data:
   raw_path: "data/raw/"
   processed_path: "data/processed/"
-  test_size:    # TODO: e.g., 0.2
-  random_state: # TODO: e.g., 42
+  test_size: 0.2
+  random_state: 42
 
 features:
-  scaling:      # TODO: "standard" or "minmax" or "none"
-  feature_selection_k: # TODO: e.g., 10
+  scaling: "standard"
+  feature_selection_k: 10
 
 model:
-  type:         # TODO: "random_forest", "logistic_regression", or "svm"
-  params:
-    # TODO: Add hyperparameters for your chosen model
+  type: "random_forest"
+  # logistic_regression
+  # svm
+  random_forest:
+    n_estimators: 100
+    max_depth: 10
+    random_state: 42
+  logistic_regression:
+    C: 1.0
+    max_iter: 1000
+    random_state: 42
+  svm:
+    C: 1.0
+    kernel: "rbf"
+    random_state: 42
+
 
 experiments:
   mlflow_tracking_uri: "http://localhost:5000"
   experiment_name: "mlops_homework_01"
 
 monitoring:
-  drift_threshold: # TODO: e.g., 0.05
+  drift_threshold: 0.05
   log_path: "experiments/logs/"
