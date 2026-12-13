@@ -34,12 +34,13 @@ def get_model(model_type, params):
         raise  (ValueError(f"model type: {model_type}. select 'random_forest', 'logistic_regression', 'svm'."))
 
 
-def train_model(X_train, y_train, model_type, params):
+def train_model(X_train, y_train, model_type, params=None):
     """Train a model.
-    TODO: Implement this function
     - Return the trained model
     """
-    pass
+    model = get_model(model_type, params)
+    model.fit(X_train, y_train)
+    return model
 
 
 def evaluate_model(model, X_test, y_test):
