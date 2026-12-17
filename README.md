@@ -104,6 +104,9 @@ Train the model on `dataset_v1.csv` and keep `dataset_v2.csv` as the second vers
 
 ## Run
 ```bash
+python experiments/train_experiment_basic.py
 python experiments/train_experiment.py
 pytest tests/ -v
+uvicorn src.serving.app:app --reload
+
 ```
