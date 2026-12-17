@@ -7,9 +7,9 @@ import os
 import sys
 
 # TODO: Import your modules
-# from src.data.load_data import load_config, load_csv, split_data, create_data_version
-# from src.features.build_features import scale_features, select_features
-# from src.models.train_model import train_model, evaluate_model, save_model
+from src.data.load_data import load_config, load_csv, split_data, create_data_version
+from src.features.build_features import scale_features, select_features
+from src.models.train_model import train_model, evaluate_model, save_model
 
 
 def run_pipeline(config_path="config/config.yaml"):
@@ -26,7 +26,60 @@ def run_pipeline(config_path="config/config.yaml"):
     9. Save model with metadata
     10. Print results
     """
-    pass
+    #======================================
+    # 1. Load config from config.yaml
+    #======================================
+    config =load_config(config_path)
+
+    ROW_PATH = config["data"]["raw_path"]
+    PROCESSED_PATH = config["data"]["processed_path"]
+    TEST_SIZE = config["data"]["test_size"]
+    RANDOM_STATE = config["data"]["random_state"]
+    TYPE_MODEL = config["model"]["type"]
+    PARAMS = config["model"][TYPE_MODEL]
+    FEATURES_SCALING = config["features"]["scaling"]
+    FEATURES_FEATURE_SELECTION_K = config["features"]["feature_selection_k"]
+    EXPERIMENTS_MLFLOW_TRACKING_URI = config["experiments"]["mlflow_tracking_uri"]
+    EXPERIMENTS_EXPERIMENT_NAME = config["experiments"]["experiment_name"]
+    MONITORING_DRIFT_THRESHOLD = config["monitoring"]["drift_threshold"]
+    MONITORING_LOG_PATH = config["monitoring"]["log_path"]
+    # print(f"ROW_PATH {ROW_PATH}")
+    # print(f"PROCESSED_PATH {PROCESSED_PATH}")
+    # print(f"TEST_SIZE {TEST_SIZE}")
+    # print(f"RANDOM_STATE {RANDOM_STATE}")
+    # print(f"TYPE_MODEL {TYPE_MODEL}")
+    # print(f"PARAMS {PARAMS}")
+    # print(f"FEATURES_SCALING {FEATURES_SCALING}")
+    # print(f"FEATURES_FEATURE_SELECTION_K {FEATURES_FEATURE_SELECTION_K}")
+    # print(f"EXPERIMENTS_MLFLOW_TRACKING_URI {EXPERIMENTS_MLFLOW_TRACKING_URI}")
+    # print(f"EXPERIMENTS_EXPERIMENT_NAME {EXPERIMENTS_EXPERIMENT_NAME}")
+    # print(f"MONITORING_DRIFT_THRESHOLD {MONITORING_DRIFT_THRESHOLD}")
+    # print(f"MONITORING_LOG_PATH {MONITORING_LOG_PATH}")
+
+    #======================================
+    # 2. Load data from CSV (or generate sample data if file not found)
+    #======================================
+    try:
+
+        LIST_FILE = os.listdir(ROW_PATH)
+        LIST_FILE = [f for f in LIST_FILE if LIST_FILE and f.lower().endswith('.csv')]
+        if len(LIST_FILE) > 0:
+            # print(f"file name: {LIST_FILE}")
+
+            PATH_DATA_CSV = os.path.join(ROW_PATH, LIST_FILE[0])
+            df = load_csv(PATH_DATA_CSV)
+
+            # print(df.head(5))
+        else:
+            raise  ValueError(f"PATH is NOT true for data")
+    except:
+        raise  ValueError(f"PATH is NOT true for data")
+
+    #======================================
+    # 3. Create data version (v1)
+    #======================================
+    metadata_path = config["data"].get("metadata_path", "data_versions/metadata.json")
+    create_data_version(df, version_id="v1", description="Initial dataset version")
 
 
 if __name__ == "__main__":
