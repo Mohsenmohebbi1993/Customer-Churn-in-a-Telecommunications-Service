@@ -35,6 +35,7 @@ def run_pipeline(config_path="config/config.yaml"):
     PROCESSED_PATH = config["data"]["processed_path"]
     TEST_SIZE = config["data"]["test_size"]
     RANDOM_STATE = config["data"]["random_state"]
+    TARGET = config["data"]["target"]
     TYPE_MODEL = config["model"]["type"]
     PARAMS = config["model"][TYPE_MODEL]
     FEATURES_SCALING = config["features"]["scaling"]
@@ -47,6 +48,7 @@ def run_pipeline(config_path="config/config.yaml"):
     # print(f"PROCESSED_PATH {PROCESSED_PATH}")
     # print(f"TEST_SIZE {TEST_SIZE}")
     # print(f"RANDOM_STATE {RANDOM_STATE}")
+    # print(f"TARGET {TARGET}")
     # print(f"TYPE_MODEL {TYPE_MODEL}")
     # print(f"PARAMS {PARAMS}")
     # print(f"FEATURES_SCALING {FEATURES_SCALING}")
@@ -81,6 +83,15 @@ def run_pipeline(config_path="config/config.yaml"):
     metadata_path = config["data"].get("metadata_path", "data_versions/metadata.json")
     create_data_version(df, version_id="v1", description="Initial dataset version")
 
+    #======================================
+    # 4. Split data into train/test
+    #======================================
+    X_train, X_test, y_train, y_test = split_data(df, TARGET, TEST_SIZE, RANDOM_STATE)
+    # print(X_train.head(2))
+
+    #======================================
+    # 5. Scale features
+    #======================================
 
 if __name__ == "__main__":
     run_pipeline()
