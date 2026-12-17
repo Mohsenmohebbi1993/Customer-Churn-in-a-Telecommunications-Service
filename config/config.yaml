@@ -6,6 +6,7 @@ data:
   processed_path: "data/processed/"
   test_size: 0.2
   random_state: 42
+  target : "churn"
 
 features:
   scaling: "None"
