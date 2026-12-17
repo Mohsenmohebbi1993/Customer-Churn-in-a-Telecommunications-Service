@@ -1,16 +1,25 @@
 """
 Model Serving Module
-TODO: Implement the endpoints below
+
+enter in terminal:
+
+*******************************************
+uvicorn src.serving.app:app --reload
+*******************************************
+
 """
+
 import time
 import joblib
 import json
 import numpy as np
 from pathlib import Path
+from datetime import datetime
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from typing import List
+import webbrowser
 
 
 app = FastAPI(title="ML Model Serving API", version="1.0.0")
@@ -29,6 +38,29 @@ class PredictionResponse(BaseModel):
     latency: float
 
 
+def log_prediction(prediction: int, confidence: float, latency: float, log_path: str = "experiments/logs"):
+    """Save structured JSON log for each prediction as required by MLOps workflow."""
+    log_dir = Path(log_path)
+    log_dir.mkdir(parents=True, exist_ok=True)
+    
+    version = METADATA.get("model_version", "unknown") if METADATA else "unknown"
+    data_ver = METADATA.get("data_version", "unknown") if METADATA else "unknown"
+    
+    log_data = {
+        "timestamp": datetime.now().isoformat(),
+        "model_version": version,
+        "data_version": data_ver,
+        "prediction": prediction,
+        "confidence": confidence,
+        "latency": latency
+    }
+    
+    # Append to a daily or single json lines log file
+    log_file = log_dir / "predictions.jsonl"
+    with open(log_file, "a", encoding="utf-8") as f:
+        f.write(json.dumps(log_data) + "\n")
+
+
 @app.on_event("startup")
 async def startup_event():
     """Load model on startup.
@@ -39,7 +71,7 @@ async def startup_event():
     meta_path = Path("models/metadata.json") 
 
     if not model_path.exists():
-        raise RuntimeError(f"path {model_path} is not true")
+        raise RuntimeError(f"path {model_path} does not exist")
 
     MODEL = joblib.load(model_path)
 
@@ -48,23 +80,20 @@ async def startup_event():
             METADATA = json.load(f)
     else:
         METADATA = {"model_version": "unknown"}
-
+    webbrowser.open("http://127.0.0.1:8000/docs")
 
 
 @app.get("/health")
 def health_check():
-    """Health check endpoint.
-    - Return status and model_version
-    """
+    """Health check endpoint."""
     if MODEL is None:
-        raise HTTPException(status_code=503, detail="model is NOT run")
+        raise HTTPException(status_code=503, detail="model is NOT loaded")
 
     version = METADATA.get("model_version", "unknown") if METADATA else "unknown"
     return {
         "status": "healthy",
-        "model_version": version}
-
-
+        "model_version": version
+    }
 
 
 @app.post("/predict", response_model=PredictionResponse)
@@ -89,14 +118,19 @@ def predict(request: PredictionRequest):
 
     prediction_int = int(pred)
 
-    log_prediction(
-        prediction=prediction_int,
-        confidence=confidence,
-        latency=latency,
-        log_path="experiments/logs")
+    # Log prediction securely
+    try:
+        log_prediction(
+            prediction=prediction_int,
+            confidence=confidence,
+            latency=latency,
+            log_path="experiments/logs"
+        )
+    except Exception:
+        pass  # Prevent logging errors from crashing the prediction response
 
     return PredictionResponse(
         prediction=prediction_int,
         confidence=confidence,
-        latency=latency)
-
+        latency=latency
+    )
