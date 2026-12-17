@@ -6,6 +6,14 @@ Read config and run: load data -> features -> train -> evaluate -> save
 import os
 import sys
 from pathlib import Path
+import mlflow
+import mlflow.sklearn
+
+import subprocess
+import time
+import webbrowser
+
+
 # Add project root to sys.path
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
@@ -29,6 +37,8 @@ def run_pipeline(config_path="config/config.yaml"):
     9. Save model with metadata
     10. Print results
     """
+    subprocess.Popen(["mlflow", "server", "--host", "127.0.0.1", "--port", "5000"])
+    time.sleep(2)
     #======================================
     # 1. Load config from config.yaml
     #======================================
@@ -61,6 +71,8 @@ def run_pipeline(config_path="config/config.yaml"):
     # print(f"MONITORING_DRIFT_THRESHOLD {MONITORING_DRIFT_THRESHOLD}")
     # print(f"MONITORING_LOG_PATH {MONITORING_LOG_PATH}")
 
+    mlflow.set_tracking_uri(EXPERIMENTS_MLFLOW_TRACKING_URI)
+    mlflow.set_experiment(EXPERIMENTS_EXPERIMENT_NAME)
     #======================================
     # 2. Load data from CSV (or generate sample data if file not found)
     #======================================
@@ -102,29 +114,45 @@ def run_pipeline(config_path="config/config.yaml"):
     #======================================
     X_train_sel, X_test_sel, selector = select_features(X_train_scaled, y_train, X_test_scaled, k=FEATURES_FEATURE_SELECTION_K)
 
-    #======================================
-    # 7. Train model
-    #======================================
-    model = train_model(X_train_sel, y_train, TYPE_MODEL, PARAMS)
+    with mlflow.start_run():
+        #======================================
+        # 7. Train model
+        #======================================
+        model = train_model(X_train_sel, y_train, TYPE_MODEL, PARAMS)
 
-    #======================================
-    # 8. Evaluate model
-    #======================================
-    metrics = evaluate_model(model, X_test_sel, y_test)
+        #======================================
+        # 8. Evaluate model
+        #======================================
+        metrics = evaluate_model(model, X_test_sel, y_test)
 
-    #======================================
-    # 9. Save model with metadata
-    #======================================
-    save_model(model=model,metrics=metrics, data_version="v1", model_version="v1", output_dir="models")
+        #======================================
+        # MLflow Log: Parameters, Metrics, Model Artifact
+        #======================================
+        mlflow.log_param("model_type", TYPE_MODEL)
+        mlflow.log_param("scaling", FEATURES_SCALING)
+        mlflow.log_param("k_features", FEATURES_FEATURE_SELECTION_K)
+        for param_name, param_val in PARAMS.items():
+            mlflow.log_param(param_name, param_val)
 
-    #======================================
-    # 10. Print results
-    #======================================
-    print("Pipeline executed successfully.")
-    print(f"Model Type: {TYPE_MODEL}")
-    print(f"Accuracy: {metrics['accuracy']:.4f}")
-    print(f"F1-Score: {metrics['f1_score']:.4f}")
+        mlflow.log_metric("accuracy", metrics["accuracy"])
+        mlflow.log_metric("f1_score", metrics["f1_score"])
 
+        mlflow.sklearn.log_model(model, artifact_path="model", serialization_format="cloudpickle")
+
+        #======================================
+        # 9. Save model with metadata
+        #======================================
+        save_model(model=model, metrics=metrics, data_version="v1", model_version="v1", output_dir="models")
+
+        #======================================
+        # 10. Print results
+        #======================================
+        print("Pipeline executed successfully.")
+        print(f"Model Type: {TYPE_MODEL}")
+        print(f"Accuracy: {metrics['accuracy']:.4f}")
+        print(f"F1-Score: {metrics['f1_score']:.4f}")
+    
+    webbrowser.open("http://localhost:5000")
 
 
 if __name__ == "__main__":
