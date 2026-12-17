@@ -68,6 +68,40 @@ Define the model type and hyperparameters in `config.yaml` rather than hardcodin
 Train the model on `dataset_v1.csv` and keep `dataset_v2.csv` as the second version of the dataset / drifted data. In `v2`, the means of `monthly_charges` and `support_tickets` are higher, while `credit_score` is lower; these exact columns are suitable for the KS (Kolmogorov-Smirnov) and Mean Shift tests.    
 
 
+> **Data & Experiment Versioning + Testing**
+
+**Objective:** Ensure that data changes, experiments, and model quality are fully traceable and testable.
+
+### Execution Steps:
+
+#### Part 1: Data and Experiment Versioning
+1. Create at least two versions of the data (e.g., `v1` and `v2`).
+2. For each version, save the following metadata in `data_versions/metadata.json`:
+   - `version_id`
+   - `hash`
+   - `description`
+   - `n_rows`
+   - `created_at`
+3. Log at least 3 runs using MLflow; in each run, vary at least one of the following:
+   - Data version
+   - Model type
+   - Hyperparameters
+4. For each run, log the following:
+   - `parameters`
+   - `accuracy`
+   - `F1`
+   - `model artifact`
+
+#### Part 2: Testing
+5. Write the following tests using `pytest`:
+   - Loading existing data
+   - Proper error handling when the file is missing
+   - Feature matrix shape verification
+   - Model training execution
+
+
+
+
 ## Run
 ```bash
 python experiments/train_experiment.py
