@@ -9,7 +9,7 @@ import sys
 # TODO: Import your modules
 from src.data.load_data import load_config, load_csv, split_data, create_data_version
 from src.features.build_features import scale_features, select_features
-from src.models.train_model import train_model, evaluate_model, save_model
+from src.models.train_model import get_model, train_model, evaluate_model, save_model
 
 
 def run_pipeline(config_path="config/config.yaml"):
@@ -92,6 +92,37 @@ def run_pipeline(config_path="config/config.yaml"):
     #======================================
     # 5. Scale features
     #======================================
+    X_train_scaled, X_test_scaled, scaler = scale_features(X_train, X_test, method=FEATURES_SCALING)
+
+    #======================================
+    # 6. Select features
+    #======================================
+    X_train_sel, X_test_sel, selector = select_features(X_train_scaled, y_train, X_test_scaled, k=FEATURES_FEATURE_SELECTION_K)
+
+    #======================================
+    # 7. Train model
+    #======================================
+    model = train_model(X_train_sel, y_train, TYPE_MODEL, PARAMS)
+
+    #======================================
+    # 8. Evaluate model
+    #======================================
+    metrics = evaluate_model(model, X_test_sel, y_test)
+
+    #======================================
+    # 9. Save model with metadata
+    #======================================
+    save_model(model=model,metrics=metrics, data_version="v1", model_version="v1", output_dir="models")
+
+    #======================================
+    # 10. Print results
+    #======================================
+    print("Pipeline executed successfully.")
+    print(f"Model Type: {TYPE_MODEL}")
+    print(f"Accuracy: {metrics['accuracy']:.4f}")
+    print(f"F1-Score: {metrics['f1_score']:.4f}")
+
+
 
 if __name__ == "__main__":
     run_pipeline()
