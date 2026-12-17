@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 from src.models.train_model import evaluate_model, get_model, train_model
 
-print("TEST---------------")
+
 class TestGetModel:
     """Tests for model creation."""
 
@@ -34,8 +34,7 @@ class TestTrainModel:
         )
         y_train = pd.Series(np.random.choice([0, 1], size=50))
 
-        model = get_model("random_forest", {"n_estimators": 5})
-        fitted_model = train_model(model, X_train, y_train)
+        fitted_model = train_model(X_train, y_train, model_type="random_forest", params={"n_estimators": 5})
 
         assert fitted_model is not None
         assert hasattr(fitted_model, "predict")
@@ -60,8 +59,7 @@ class TestEvaluateModel:
         )
         y_test = pd.Series(np.random.choice([0, 1], size=20))
 
-        model = get_model("random_forest", {"n_estimators": 5})
-        fitted_model = train_model(model, X_train, y_train)
+        fitted_model = train_model(X_train, y_train, model_type="random_forest", params={"n_estimators": 5})
 
         metrics = evaluate_model(fitted_model, X_test, y_test)
 
