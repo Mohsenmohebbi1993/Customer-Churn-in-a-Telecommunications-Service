@@ -5,6 +5,9 @@ Read config and run: load data -> features -> train -> evaluate -> save
 """
 import os
 import sys
+from pathlib import Path
+# Add project root to sys.path
+sys.path.append(str(Path(__file__).resolve().parent.parent))
 
 # TODO: Import your modules
 from src.data.load_data import load_config, load_csv, split_data, create_data_version
