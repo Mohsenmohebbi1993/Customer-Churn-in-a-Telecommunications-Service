@@ -8,7 +8,7 @@ data:
   random_state: 42
 
 features:
-  scaling: "standard"
+  scaling: "None"
   feature_selection_k: 10
 
 model:
