@@ -109,4 +109,17 @@ python experiments/train_experiment.py
 pytest tests/ -v
 uvicorn src.serving.app:app --reload
 
+pip download -r requirements.txt -d ./wheels
+pip download --only-binary=:all: --platform manylinux2014_x86_64 --python-version 3.12 --implementation cp --abi cp312 -r requirements.txt -d ./wheels-linux
+
+docker pull python:3.12-slim
+docker build -t mlops-serving:v1 .
+
+docker run -d -p 8000:8000 --name mlops-api mlops-serving:v1
+docker logs mlops-api
+
+# open in chorom
+http://localhost:8000/docs
+
+python -m src.monitoring.drift_detection
 ```
