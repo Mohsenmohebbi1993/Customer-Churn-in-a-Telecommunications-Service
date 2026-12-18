@@ -1,12 +1,8 @@
 """
 Model Serving Module
 
-enter in terminal:
-
-*******************************************
+Run command:
 uvicorn src.serving.app:app --reload
-*******************************************
-
 """
 
 import time
@@ -43,19 +39,17 @@ def log_prediction(prediction: int, confidence: float, latency: float, log_path:
     log_dir = Path(log_path)
     log_dir.mkdir(parents=True, exist_ok=True)
     
-    version = METADATA.get("model_version", "unknown") if METADATA else "unknown"
-    data_ver = METADATA.get("data_version", "unknown") if METADATA else "unknown"
-    
     log_data = {
         "timestamp": datetime.now().isoformat(),
-        "model_version": version,
-        "data_version": data_ver,
-        "prediction": prediction,
-        "confidence": confidence,
-        "latency": latency
+        "latency": round(latency, 4),
+        "prediction": int(prediction),
+        "confidence": round(confidence, 4)
     }
     
-    # Append to a daily or single json lines log file
+    # Stdout for docker logs
+    print(json.dumps(log_data), flush=True)
+    
+    # Save to file
     log_file = log_dir / "predictions.jsonl"
     with open(log_file, "a", encoding="utf-8") as f:
         f.write(json.dumps(log_data) + "\n")
@@ -63,15 +57,13 @@ def log_prediction(prediction: int, confidence: float, latency: float, log_path:
 
 @app.on_event("startup")
 async def startup_event():
-    """Load model on startup.
-    - Load model.joblib and metadata.json from models/ directory
-    """
+    """Load model on startup."""
     global MODEL, METADATA
     model_path = Path("models/model.joblib")
     meta_path = Path("models/metadata.json") 
 
     if not model_path.exists():
-        raise RuntimeError(f"path {model_path} does not exist")
+        raise RuntimeError(f"Path {model_path} does not exist")
 
     MODEL = joblib.load(model_path)
 
@@ -80,14 +72,18 @@ async def startup_event():
             METADATA = json.load(f)
     else:
         METADATA = {"model_version": "unknown"}
-    webbrowser.open("http://127.0.0.1:8000/docs")
+
+    try:
+        webbrowser.open("http://127.0.0.1:8000/docs")
+    except Exception:
+        pass
 
 
 @app.get("/health")
 def health_check():
     """Health check endpoint."""
     if MODEL is None:
-        raise HTTPException(status_code=503, detail="model is NOT loaded")
+        raise HTTPException(status_code=503, detail="Model is NOT loaded")
 
     version = METADATA.get("model_version", "unknown") if METADATA else "unknown"
     return {
@@ -105,7 +101,8 @@ def predict(request: PredictionRequest):
     if hasattr(MODEL, "n_features_in_") and input_data.shape[1] != MODEL.n_features_in_:
         raise HTTPException(
             status_code=400,
-            detail=f"Expected {MODEL.n_features_in_} features, but got {input_data.shape[1]}")
+            detail=f"Expected {MODEL.n_features_in_} features, but got {input_data.shape[1]}"
+        )
 
     start_time = time.perf_counter()
     pred = MODEL.predict(input_data)[0]
@@ -118,7 +115,6 @@ def predict(request: PredictionRequest):
 
     prediction_int = int(pred)
 
-    # Log prediction securely
     try:
         log_prediction(
             prediction=prediction_int,
@@ -127,7 +123,7 @@ def predict(request: PredictionRequest):
             log_path="experiments/logs"
         )
     except Exception:
-        pass  # Prevent logging errors from crashing the prediction response
+        pass
 
     return PredictionResponse(
         prediction=prediction_int,
